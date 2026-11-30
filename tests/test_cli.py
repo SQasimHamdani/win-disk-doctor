@@ -45,21 +45,39 @@ def test_largest_first_and_partial_is_a_minimum():
     ],
 )
 def test_unmeasured_locations_show_no_size(status, words):
-    block = render_text([result(0, status)]).split("Measured in")[0]
+    block = details([result(0, status)])
     assert words in block
     assert "0 B" not in block
 
 
-def test_safe_total_excludes_other_labels():
-    # index 4 is the thumbnail cache (safe), index 0 is user temp (check first)
-    text = render_text([result(0, "ok", 5000), result(4, "ok", 100)])
-    assert "Measured in items labelled safe: 100 B" in text
+def summary(results):
+    return render_text(results).split("Details")[0]
 
 
-@pytest.mark.parametrize("status", ["partial", "denied", "unavailable", "link"])
-def test_safe_total_is_a_minimum_when_a_safe_item_is_not_fully_measured(status):
-    text = render_text([result(4, status)])
-    assert "Measured in items labelled safe: at least 0 B" in text
+def details(results):
+    return render_text(results).split("Details")[1].split("Sizes are")[0]
+
+
+def test_summary_comes_first_with_one_total_per_label():
+    # index 0 and 1 are "check first", 4 is "safe", 7 is "leave alone"
+    text = summary([result(0, "ok", 1024), result(1, "ok", 1024), result(4, "ok", 100), result(7, "ok", 5)])
+    assert "safe         100 B" in text
+    assert "check first  2.0 KB" in text
+    assert "leave alone  5 B" in text
+
+
+@pytest.mark.parametrize("status", ["partial", "denied", "unavailable", "link", "not_folder"])
+def test_summary_total_is_a_minimum_when_an_item_is_not_fully_measured(status):
+    text = summary([result(4, "ok", 100), result(5, status)])
+    assert "safe         at least 100 B" in text
+
+
+def test_summary_does_not_show_zero_when_nothing_could_be_measured():
+    assert "safe         not measured" in summary([result(4, "denied")])
+
+
+def test_summary_shows_zero_when_there_is_nothing_there():
+    assert "safe         0 B" in summary([result(4, "missing")])
 
 
 def test_output_never_contains_real_paths(tmp_path, capsys):
@@ -97,6 +115,6 @@ def test_version(capsys):
 
 
 def test_not_a_folder_is_explained_without_an_admin_hint():
-    block = render_text([result(0, "not_folder")]).split("Measured in")[0]
+    block = details([result(0, "not_folder")])
     assert "not a folder, not measured" in block
     assert "administrator" not in block

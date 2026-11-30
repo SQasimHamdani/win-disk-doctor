@@ -5,6 +5,9 @@ All notable changes are documented here. The format follows
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- The text report starts with a total for each label.
+
 ### Fixed
 - A file where a folder is expected is no longer reported as "no access" (#3).
 - README usage commands can be copied and run as written (#1).
