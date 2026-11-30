@@ -76,6 +76,9 @@ Windows Installer cache  [LEAVE ALONE]
 | npm download cache | `%LOCALAPPDATA%\npm-cache` | safe |
 | Windows Installer cache | `%SystemRoot%\Installer` | leave alone |
 
+If `PIP_CACHE_DIR` or `npm_config_cache` is set, that folder is measured instead and labelled
+*check first*, because it may hold other files.
+
 ## Usage
 
 Plain-language report, largest first:
@@ -110,13 +113,13 @@ folders, and never lists file names, so a report can be shared.
 Limits:
 - Sizes are logical file sizes. Compressed, sparse and hard-linked files can make the space
   actually freed differ.
-- Only default locations are checked. A moved pip or npm cache is not detected.
+- A pip or npm cache moved through a settings file (`pip.ini`, `.npmrc`) is not detected.
 - Only the system drive's Recycle Bin is checked.
 - Labels are general guidance, not a guarantee. You are responsible for what you delete.
 
 ## Roadmap
 
-- Detect custom pip and npm cache locations.
+- Detect pip and npm caches moved through settings files.
 - More locations, each with an explanation and a label.
 - Optional cleanup with a dry run first. This needs a real way to undo (a log alone cannot
   restore a deleted file), so it will not be added until that is designed.

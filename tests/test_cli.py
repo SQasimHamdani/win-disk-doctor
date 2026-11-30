@@ -129,3 +129,26 @@ def test_summary_suggests_an_administrator_terminal_once_when_reading_failed(sta
 @pytest.mark.parametrize("status", ["ok", "missing", "unavailable", "link", "not_folder"])
 def test_summary_has_no_administrator_hint_when_it_would_not_help(status):
     assert "administrator" not in summary([result(4, status)])
+
+
+@pytest.mark.parametrize(
+    "variable, location_id", [("PIP_CACHE_DIR", "pip-cache"), ("npm_config_cache", "npm-cache")]
+)
+def test_moved_cache_is_measured_and_needs_checking(tmp_path, capsys, variable, location_id):
+    env = fake_env(tmp_path)
+    env[variable] = os.path.join(str(tmp_path), "moved")
+    write(os.path.join(env[variable], "package.bin"), 10)
+    main(["--json"], env=env)
+    output = capsys.readouterr().out
+    item = next(i for i in json.loads(output)["locations"] if i["id"] == location_id)
+    assert (item["status"], item["size_bytes"], item["label"]) == ("ok", 10, "check first")
+    assert item["path"] == "%{}%".format(variable)
+    assert tmp_path.name not in output
+
+
+def test_empty_cache_variable_keeps_the_default(capsys, tmp_path):
+    env = fake_env(tmp_path)
+    env["PIP_CACHE_DIR"] = ""
+    main(["--json"], env=env)
+    item = next(i for i in json.loads(capsys.readouterr().out)["locations"] if i["id"] == "pip-cache")
+    assert (item["path"], item["label"]) == (r"%LOCALAPPDATA%\pip\Cache", "safe")

@@ -6,7 +6,7 @@ import re
 import stat
 from typing import List, Mapping, NamedTuple, Optional
 
-from .locations import LOCATIONS, Location
+from .locations import CHECK_FIRST, LOCATIONS, Location
 
 _REPARSE_POINT = 0x400
 
@@ -93,5 +93,16 @@ def scan_location(location: Location, env: Mapping[str, str]) -> Result:
     return Result(location, "partial" if unreadable else "ok", size, files, unreadable)
 
 
+def _apply_override(location: Location, env: Mapping[str, str]) -> Location:
+    """Follow a folder the user has moved. It may hold other files, so it is no longer "safe"."""
+    if not location.variable or not env.get(location.variable):
+        return location
+    return location._replace(
+        template="%{}%".format(location.variable),
+        label=CHECK_FIRST,
+        what=location.what + " Moved by this variable: check the folder holds only the cache.",
+    )
+
+
 def scan(env: Mapping[str, str], locations=LOCATIONS) -> List[Result]:
-    return [scan_location(location, env) for location in locations]
+    return [scan_location(_apply_override(location, env), env) for location in locations]
