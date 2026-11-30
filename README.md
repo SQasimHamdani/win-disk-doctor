@@ -35,6 +35,13 @@ Example output (made-up sample data, shortened):
 ```text
 win-disk-doctor: read-only report. Nothing was deleted or changed.
 
+Summary
+  safe         22.0 MB
+  check first  48.0 MB
+  leave alone  17.0 MB
+
+Details
+
 Your temporary files  [CHECK FIRST]
     Size: 48.0 MB
     Path: %TEMP%

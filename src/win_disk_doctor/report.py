@@ -2,7 +2,7 @@
 import json
 import textwrap
 
-from .locations import SAFE
+from .locations import CHECK_FIRST, LEAVE_ALONE, SAFE
 
 _MEASURED = ("ok", "partial")
 _NOTES = {
@@ -34,6 +34,25 @@ def _size_text(result):
     return format_size(result.size)
 
 
+def _total(results):
+    """Total for a group, never presenting something unmeasured as zero."""
+    measured = [r for r in results if r.status in _MEASURED]
+    complete = all(r.status in ("ok", "missing") for r in results)
+    if not measured and not complete:
+        return "not measured"
+    total = format_size(sum(r.size for r in measured))
+    return total if complete else "at least " + total
+
+
+def _summary(results):
+    lines = ["Summary"]
+    for label in (SAFE, CHECK_FIRST, LEAVE_ALONE):
+        group = [r for r in results if r.location.label == label]
+        if group:
+            lines.append("  {:<11}  {}".format(label, _total(group)))
+    return lines
+
+
 def _field(title, text):
     first = "    {}: ".format(title)
     return textwrap.fill(text, width=79, initial_indent=first, subsequent_indent="      ")
@@ -44,6 +63,7 @@ def render_text(results):
         results, key=lambda r: (r.status not in _MEASURED, -r.size)
     )
     lines = ["win-disk-doctor: read-only report. Nothing was deleted or changed.", ""]
+    lines += _summary(results) + ["", "Details", ""]
     for result in ordered:
         location = result.location
         lines.append("{}  [{}]".format(location.name, location.label.upper()))
@@ -55,11 +75,6 @@ def render_text(results):
         lines.append(_field("What", location.what))
         lines.append(_field("If removed", location.lose))
         lines.append("")
-    safe = [r for r in results if r.location.label == SAFE]
-    total = format_size(sum(r.size for r in safe if r.status in _MEASURED))
-    if any(r.status not in ("ok", "missing") for r in safe):
-        total = "at least " + total
-    lines.append("Measured in items labelled safe: " + total)
     lines.append("Sizes are approximate. Only the places listed above are checked.")
     return "\n".join(lines)
 
