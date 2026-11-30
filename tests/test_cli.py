@@ -118,3 +118,14 @@ def test_not_a_folder_is_explained_without_an_admin_hint():
     block = details([result(0, "not_folder")])
     assert "not a folder, not measured" in block
     assert "administrator" not in block
+
+
+@pytest.mark.parametrize("status", ["partial", "denied"])
+def test_summary_suggests_an_administrator_terminal_once_when_reading_failed(status):
+    text = summary([result(4, status, 10 if status == "partial" else 0), result(5, status)])
+    assert text.count("administrator terminal") == 1
+
+
+@pytest.mark.parametrize("status", ["ok", "missing", "unavailable", "link", "not_folder"])
+def test_summary_has_no_administrator_hint_when_it_would_not_help(status):
+    assert "administrator" not in summary([result(4, status)])
