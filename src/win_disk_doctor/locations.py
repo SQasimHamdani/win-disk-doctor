@@ -14,6 +14,7 @@ class Location(NamedTuple):
     what: str
     lose: str
     pattern: Optional[str] = None  # if set, only matching files directly in the folder
+    variable: Optional[str] = None  # environment variable that moves this folder
 
 
 LOCATIONS = (
@@ -50,11 +51,13 @@ LOCATIONS = (
         "pip-cache", "pip download cache", r"%LOCALAPPDATA%\pip\Cache", SAFE,
         "Python packages kept to avoid downloading them again.",
         "Later installs download again. 'pip cache purge' clears it.",
+        variable="PIP_CACHE_DIR",
     ),
     Location(
         "npm-cache", "npm download cache", r"%LOCALAPPDATA%\npm-cache", SAFE,
         "Node.js packages kept to avoid downloading them again.",
         "Later installs download again. 'npm cache clean --force' clears it.",
+        variable="npm_config_cache",
     ),
     Location(
         "windows-installer", "Windows Installer cache", r"%SystemRoot%\Installer", LEAVE_ALONE,
