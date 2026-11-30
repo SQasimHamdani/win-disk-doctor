@@ -155,3 +155,10 @@ def test_location_list_and_labels():
         "npm-cache": "safe",
         "windows-installer": "leave alone",
     }
+
+
+def test_file_where_a_folder_is_expected(tmp_path):
+    env = fake_env(tmp_path)
+    write(os.path.join(env["TEMP"], "cache"), 5)
+    result = scanner.scan_location(location(r"%TEMP%\cache"), env)
+    assert (result.status, result.size) == ("not_folder", 0)

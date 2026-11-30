@@ -13,7 +13,7 @@ _REPARSE_POINT = 0x400
 
 class Result(NamedTuple):
     location: Location
-    status: str  # ok, partial, denied, missing, unavailable or link
+    status: str  # ok, partial, denied, missing, unavailable, link or not_folder
     size: int = 0
     files: int = 0
     unreadable: int = 0
@@ -52,8 +52,11 @@ def scan_location(location: Location, env: Mapping[str, str]) -> Result:
         return Result(location, "unavailable")
     root = _long_path(path)
     try:
-        if _is_link(os.lstat(root)):
+        info = os.lstat(root)
+        if _is_link(info):
             return Result(location, "link")
+        if not stat.S_ISDIR(info.st_mode):
+            return Result(location, "not_folder")
     except FileNotFoundError:
         return Result(location, "missing")
     except OSError:

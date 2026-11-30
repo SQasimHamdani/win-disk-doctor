@@ -94,3 +94,9 @@ def test_version(capsys):
         main(["--version"], env={})
     assert stop.value.code == 0
     assert __version__ in capsys.readouterr().out
+
+
+def test_not_a_folder_is_explained_without_an_admin_hint():
+    block = render_text([result(0, "not_folder")]).split("Measured in")[0]
+    assert "not a folder, not measured" in block
+    assert "administrator" not in block

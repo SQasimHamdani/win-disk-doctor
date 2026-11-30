@@ -10,6 +10,7 @@ _NOTES = {
     "missing": "not found",
     "unavailable": "location unknown (variable not set)",
     "link": "is a link, not followed",
+    "not_folder": "not a folder, not measured",
 }
 
 

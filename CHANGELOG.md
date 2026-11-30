@@ -6,6 +6,7 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 ### Fixed
+- A file where a folder is expected is no longer reported as "no access" (#3).
 - README usage commands can be copied and run as written (#1).
 
 ## [0.1.0] - 2026-11-26
