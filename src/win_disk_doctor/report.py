@@ -50,6 +50,8 @@ def _summary(results):
         group = [r for r in results if r.location.label == label]
         if group:
             lines.append("  {:<11}  {}".format(label, _total(group)))
+    if any(r.status in ("partial", "denied") for r in results):
+        lines.append("  Some files could not be read. An administrator terminal may show more.")
     return lines
 
 
