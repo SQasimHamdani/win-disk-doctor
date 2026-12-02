@@ -30,6 +30,8 @@ pip install .
 win-disk-doctor
 ```
 
+![win-disk-doctor report for made-up sample data](docs/images/01-report.png)
+
 Example output (made-up sample data, shortened):
 
 ```text
